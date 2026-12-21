@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const state={node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],history:[],flags:{},chapter:0};
+const state={node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{},chapter:0};
 const scenes={
 p1:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Дверь за спиной закрылась с коротким металлическим ударом. Комната оказалась меньше, чем Вика ожидала. Узкая кровать, стол, шкафчик, радио. И ни одного окна.',next:'p2',bg:'room'},
 p2:{speaker:'ВИКА',text:'«Ну вот. Теперь я официально реагент». Она положила ладонь на край стола. Ещё недавно всё это казалось временной работой. Несколько подписей, медицинское обследование, обещанные деньги — и возможность наконец расплатиться с долгами.',choices:[['Осмотреть документы на столе','p3',{memory:true}],['Подойти к радио','p5',{}],['Сесть на кровать и перевести дух','p4',{calm:true}]]},
@@ -163,16 +163,41 @@ function portrait(name){
  return '<svg viewBox="0 0 300 500" aria-hidden="true"><defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset="1" stop-color="#171a1a"/></linearGradient></defs><ellipse cx="150" cy="480" rx="120" ry="15" fill="#0008"/><path d="M45 490 Q50 330 105 290 L195 290 Q250 330 255 490Z" fill="url(#coat)" stroke="#aaa5" stroke-width="2"/><path d="M105 295 Q95 220 105 125 Q115 45 155 45 Q210 50 210 145 L195 295Z" fill="#c6b6a2" opacity=".92"/><path d="M94 150 Q75 30 157 22 Q242 28 215 174 L200 125 Q165 165 111 124Z" fill="'+(name.includes('ВИКА')?'#8f3428':'#242625')+'"/><path d="M128 165 Q150 175 175 165" stroke="#39302a" stroke-width="5" fill="none"/><circle cx="130" cy="145" r="5" fill="#191919"/><circle cx="180" cy="145" r="5" fill="#191919"/><path d="M145 190 Q155 198 166 190" stroke="#5b3530" stroke-width="3" fill="none"/><path d="M95 320 L150 380 L205 320" fill="none" stroke="#d6d1c5" stroke-width="5" opacity=".5"/></svg>';
 }
 function apply(effect={}){if(effect.damage)state.health=Math.max(0,state.health-effect.damage);if(effect.er)state.eastermanRelationship+=effect.er;if(effect.amelia)state.ameliaRelationship+=effect.amelia;if(effect.grade)state.gradePoints+=effect.grade;if(effect.escape)state.flags.escapeIntel=(state.flags.escapeIntel||0)+1;Object.keys(effect).forEach(k=>{if(!['damage','er','amelia','grade','escape'].includes(k))state.flags[k]=true;});}
+function calculateGrade(){
+ if(state.currentGrade)return state.currentGrade;
+ let grade;
+ if(state.health<=0) grade='F';
+ else if(state.gradePoints>=14) grade='A+';
+ else if(state.gradePoints>=11) grade='A';
+ else if(state.gradePoints>=8) grade='A-';
+ else if(state.gradePoints>=5) grade='B+';
+ else if(state.gradePoints>=2) grade='B';
+ else if(state.gradePoints>=-1) grade='B-';
+ else if(state.gradePoints>=-4) grade='C';
+ else grade='D';
+ if((state.flags.escapeIntel||0)>0 && ['A+','A','A-','B+'].includes(grade)) grade='B';
+ state.currentGrade=grade;
+ if(!state.trialGrades.length) state.trialGrades.push(grade);
+ return grade;
+}
 function render(){
  const s=scenes[state.node];if(!s)return;
- $('speaker').textContent=s.speaker;$('dialogue').textContent=s.text;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
+ $('speaker').textContent=s.speaker;
+ let shownText=s.text;
+ if(state.node==='p94'){
+  const grade=calculateGrade();
+  shownText=shownText.replace('<GRADE>',grade);
+  if(grade==='A') shownText='«Ваш результат — A. Хорошая работа, мисс Вика. Вы сумели сохранить хладнокровие и выполнить задачу. Именно такого результата я от вас ожидал».';
+  else shownText=shownText.replace('Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить.','Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить.');
+ }
+ $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
  $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 75% 35%,#665b48,#202526 60%,#080a0b)':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
  $('choices').innerHTML='';
  if(s.choices){s.choices.forEach(([label,target,effect])=>{const b=document.createElement('button');b.className='choice';b.textContent=label;b.onclick=()=>{apply(effect);go(target,label);};$('choices').append(b);});}
  else{const b=document.createElement('button');b.className='choice continue';b.textContent='Далее →';b.onclick=()=>go(s.next);$('choices').append(b);}
 }
-function go(target,choice){if(choice)state.history.push({node:state.node,choice});if(target==='restart'){Object.assign(state,{node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,history:[],flags:{}});}else if(target==='stats'){openDrawer('Параметры', '<p>Здоровье: '+state.health+'</p><p>Отношения с Истерманом: '+state.eastermanRelationship+'</p><p>Доверие Амелии: '+state.ameliaRelationship+'</p><p>Схемы побега: '+(state.flags.escapeIntel||0)+'</p><p>Очки испытания: '+state.gradePoints+'</p><p>Оценки: '+(state.trialGrades.join(', ')||'пока нет')+'</p>');return;}else state.node=target;render();}
+function go(target,choice){if(choice)state.history.push({node:state.node,choice});if(target==='restart'){Object.assign(state,{node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{}});}else if(target==='stats'){openDrawer('Параметры', '<p>Здоровье: '+state.health+'</p><p>Отношения с Истерманом: '+state.eastermanRelationship+'</p><p>Доверие Амелии: '+state.ameliaRelationship+'</p><p>Схемы побега: '+(state.flags.escapeIntel||0)+'</p><p>Очки испытания: '+state.gradePoints+'</p><p>Оценки: '+(state.trialGrades.join(', ')||'пока нет')+'</p>');return;}else state.node=target;render();}
 function openDrawer(title,body){$('drawerTitle').textContent=title;$('drawerBody').innerHTML=body;$('drawer').classList.add('open');}
 $('begin').onclick=()=>{$('start').style.display='none';render();};
 $('journalBtn').onclick=()=>openDrawer('Журнал',state.history.length?state.history.map(h=>'<div class="logline">'+h.node+' — '+h.choice+'</div>').join(''):'<p>Пока записей нет.</p>');
