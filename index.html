@@ -247,13 +247,13 @@ function calculateGrade(){
  if(state.currentGrade)return state.currentGrade;
  let grade;
  if(state.health<=0) grade='F';
- else if(state.gradePoints>=18 && state.health>=95 && state.trapHits===0) grade='A+';
- else if(state.gradePoints>=15 && state.health>=90 && state.trapHits===0) grade='A';
- else if(state.gradePoints>=12 && state.health>=80) grade='A-';
- else if(state.gradePoints>=9 && state.health>=70) grade='B+';
- else if(state.gradePoints>=5 && state.health>=55) grade='B';
- else if(state.gradePoints>=1) grade='B-';
- else if(state.gradePoints>=-5) grade='C';
+ else if(state.gradePoints>=28 && state.health===100 && state.trapHits===0) grade='A+';
+ else if(state.gradePoints>=24 && state.health>=95 && state.trapHits===0) grade='A';
+ else if(state.gradePoints>=19 && state.health>=85) grade='A-';
+ else if(state.gradePoints>=14 && state.health>=75) grade='B+';
+ else if(state.gradePoints>=8 && state.health>=60) grade='B';
+ else if(state.gradePoints>=3) grade='B-';
+ else if(state.gradePoints>=-4) grade='C';
  else grade='D';
  if((state.flags.escapeIntel||0)>0 && ['A+','A','A-','B+'].includes(grade)) grade='B';
  state.currentGrade=grade;
@@ -272,7 +272,7 @@ function render(){
  }
  $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
  $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
- $('app').classList.toggle('nv-on',['p180','p181','p183'].includes(state.node));
+ $('app').classList.toggle('nv-on',['p180','p181','p183','p186','p187','p188'].includes(state.node));
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 75% 35%,#665b48,#202526 60%,#080a0b)':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
  $('choices').innerHTML='';
  if(s.choices){s.choices.forEach(([label,target,effect])=>{const b=document.createElement('button');b.className='choice';b.textContent=label;b.onclick=()=>{apply(effect);go(target,label);};$('choices').append(b);});}
