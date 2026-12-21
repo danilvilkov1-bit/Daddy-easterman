@@ -317,7 +317,14 @@ function render(){
  const s=scenes[state.node];if(!s)return;
  $('speaker').textContent=s.speaker;
  let shownText=s.text;
- if(state.node==='p94'){\n  const grade=calculateGrade();\n  shownText=shownText.replace('<GRADE>',grade);\n  if(grade==='A') shownText='«Ваш результат — A. Хорошая работа, мисс Вика. Вы сумели сохранить хладнокровие и выполнить задачу. Именно такого результата я от вас ожидал».';\n  else if(grade==='A+') shownText='«A+. И всё же не позволяйте цифре вскружить вам голову. Вы показали высокий результат, но я оцениваю не только итоговую отметку. В следующий раз я ожидаю от вас безупречности».';\n  else shownText='«Ваш результат — '+grade+'. Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить. Разберите их и не повторяйте».';\n }\n if(state.node==='p235'){shownText=shownText.replace('<DAMAGE>',String(state.damageTaken||0)).replace('<TRAPS>',String(state.trapHits||0)).replace('<MISTAKES>',String(state.mistakes||0)).replace('<CLEAN>',String(state.cleanActions||0));}
+ if(state.node==='p94'){
+  const grade=calculateGrade();
+  shownText=shownText.replace('<GRADE>',grade);
+  if(grade==='A') shownText='«Ваш результат — A. Хорошая работа, мисс Вика. Вы сумели сохранить хладнокровие и выполнить задачу. Именно такого результата я от вас ожидал».';
+  else if(grade==='A+') shownText='«A+. И всё же не позволяйте цифре вскружить вам голову. Вы показали высокий результат, но я оцениваю не только итоговую отметку. В следующий раз я ожидаю от вас безупречности».';
+  else shownText='«Ваш результат — '+grade+'. Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить. Разберите их и не повторяйте».';
+ }
+ if(state.node==='p235'){shownText=shownText.replace('<DAMAGE>',String(state.damageTaken||0)).replace('<TRAPS>',String(state.trapHits||0)).replace('<MISTAKES>',String(state.mistakes||0)).replace('<CLEAN>',String(state.cleanActions||0));}
  $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
  $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
  $('app').classList.toggle('nv-on',['p180','p181','p183','p186','p187','p188','p214','p215','p216','p217'].includes(state.node));
