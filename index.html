@@ -702,6 +702,7 @@ function render(){
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 75% 35%,#665b48,#202526 60%,#080a0b)':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
  $('choices').innerHTML='';
  let sceneChoices=s.choices;
+ if(state.node==='p128'&&state.flags.trialContext)sceneChoices=[['Помочь Амелии сохранить сведения о служебном маршруте.','p171',{amelia:2,observant:1,escape:1,grade:-2,ameliaSharedIntel:true}],['Не отвлекаться от задания и вернуться к поиску тел.','p171',{grade:1}]];
  if(state.node==='p128'&&!state.flags.trialContext)sceneChoices=[['Запомнить её слова, но пока не собирать сведения.','p21',{amelia:1,observant:1}],['Сказать, что сейчас важнее выполнить задание.','p21',{grade:1}],['Спросить, не пытается ли она что-то найти.','p129',{curious:1,amelia:1}]];
  if(state.node==='p185' && state.flags.extraBodyChecked)sceneChoices=sceneChoices.filter(choice=>choice[1]!=='p177');
  if(state.node==='p464'){
