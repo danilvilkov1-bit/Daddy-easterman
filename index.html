@@ -11,6 +11,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene-bg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.18) 58%,rgba(0,0,0,.48)),radial-gradient(ellipse at 75% 35%,#555044 0,#292b27 26%,#111719 66%,#080a0b 100%);transition:background .5s}
 .scene-bg:before{content:"";position:absolute;inset:0;opacity:.23;background:repeating-linear-gradient(0deg,transparent 0 3px,#c9d0ca 4px,transparent 5px 8px);mix-blend-mode:overlay}
 .scene-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 30%,#000b 100%)}
+#nvOverlay{display:none;position:absolute;z-index:2;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(170,255,170,.10),rgba(80,180,90,.18) 58%,rgba(0,20,0,.58));mix-blend-mode:screen}
+#app.nv-on #nvOverlay{display:block}
+#app.nv-on .scene-bg{filter:grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.2) brightness(1.42) contrast(1.2)}
+#app.nv-on .figure{filter:drop-shadow(0 0 12px #9fda91) brightness(1.15)}
+#nvBtn{padding:6px 8px;color:#b9d7ad;border-color:#58734e}
 .topbar{position:absolute;z-index:5;left:0;right:0;top:0;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#050708dd,transparent);font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#c3c6c1}
 .brand{font-weight:bold;letter-spacing:3px}.status{display:flex;gap:14px;align-items:center}.meter{width:90px;height:5px;background:#343a3b;display:inline-block;margin-left:6px;vertical-align:middle}.meter i{display:block;height:100%;background:#a84640}
 .stage{position:absolute;inset:38px 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -36,8 +41,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-aspect-ratio:1/1){#app{width:100vw;height:100dvh;min-height:0}.figure{height:52%;width:48%;right:3%;bottom:31%}.caption{bottom:2%;left:2%;right:2%;padding:13px 14px}.footer{top:43px}.status{gap:6px}.meter{width:45px}.topbar{padding:9px 10px}.brand{letter-spacing:1px}.dialogue{font-size:16px}.choice{min-width:100%;padding:9px}.choices{gap:6px}}
 </style></head>
 <body><main id="app">
-<div class="scene-bg" id="bg"></div>
-<header class="topbar"><div class="brand">MURKOFF · SLEEP ROOM</div><div class="status"><span>HP <b id="hp">100</b><i class="meter"><i id="hpbar" style="width:100%"></i></i></span><span id="chapterTag">PROLOGUE</span></div></header>
+<div class="scene-bg" id="bg"></div><div id="nvOverlay" aria-hidden="true"></div>
+<header class="topbar"><div class="brand">MURKOFF · SLEEP ROOM</div><div class="status"><span>HP <b id="hp">100</b><i class="meter"><i id="hpbar" style="width:100%"></i></i></span><button class="smallbtn" id="nvBtn" type="button">ПНВ: ВЫКЛ.</button><span id="chapterTag">PROLOGUE</span></div></header>
 <div class="footer"><button class="smallbtn" id="journalBtn">Журнал</button><button class="smallbtn" id="saveBtn">Сохранить</button><button class="smallbtn" id="loadBtn">Загрузить</button></div>
 <div class="stage"><div class="figure" id="figure"></div></div>
 <section class="caption"><div class="speaker" id="speaker">СИСТЕМА</div><div class="dialogue" id="dialogue"></div><div class="choices" id="choices"></div></section>
@@ -46,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const state={node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{},chapter:0};
+const state={node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{},chapter:0,trapHits:0,nvOn:false};
 const scenes={
 p1:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Дверь за спиной закрылась с коротким металлическим ударом. Комната оказалась меньше, чем Вика ожидала. Узкая кровать, стол, шкафчик, радио. И ни одного окна.',next:'p2',bg:'room'},
 p2:{speaker:'ВИКА',text:'«Ну вот. Теперь я официально реагент». Она положила ладонь на край стола. Ещё недавно всё это казалось временной работой. Несколько подписей, медицинское обследование, обещанные деньги — и возможность наконец расплатиться с долгами.',choices:[['Осмотреть документы на столе','p3',{memory:true}],['Подойти к радио','p5',{}],['Сесть на кровать и перевести дух','p4',{calm:true}]]},
@@ -195,17 +200,8 @@ p141:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Вика �
 p142:{speaker:'АМЕЛИЯ',text:'«Карта открывает электронный замок. Ключ — механический. Видишь считыватель? Вот туда карту. Не надо пытаться засунуть её в замочную скважину». Вика почувствовала, как краснеет, хотя Амелия сказала это без насмешки.',next:'p43'},
 p143:{speaker:'ВИКА',text:'Карта не подошла к механическому замку и соскользнула с панели. Вика дёрнула ручку, потеряла равновесие и ударилась локтем о стену. «Ладно. Поняла», — пробормотала она, стараясь не смотреть на Амелию.',next:'p45'},
 
-p144:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Вика остановилась у схемы. На ней были обозначены несколько помещений, но нужный сектор выделялся отдельным символом. Рядом с ним стояла отметка, похожая на ту, что использовали на бирках тел. Она заставила себя не торопиться: ошибка здесь могла стоить дороже потерянного времени.',choices:[['Сверить символ на схеме с метками в морге.','p147',{careful:1,grade:2}],['Запомнить расположение сектора и идти к нему.','p148',{grade:1}]]},
-p145:{speaker:'АМЕЛИЯ',text:'«Ключ не лежит на столе. Его спрятали в одном из тел. Смотри на служебную метку, а не на одежду и не на лицо. Если выберешь не то, система ударит током. Не трогай ничего, пока не убедишься». В её голосе не было ни насмешки, ни сомнения — только привычная осторожность.',choices:[['Поблагодарить и попросить показать метку на схеме.','p147',{amelia:1,grade:1}],['Сказать, что попробуешь разобраться сама.','p148',{resolve:1}]]},
-p146:{speaker:'ВИКА',text:'Вика пошла в морг, стараясь не смотреть на неподвижные фигуры за стеклом. Только у входа она поняла, что не запомнила, какую именно метку нужно искать. Возвращаться было неприятно, но продолжать наугад — ещё хуже.',choices:[['Вернуться к схеме и разобраться.','p144',{careful:1}],['Попросить Амелию напомнить ориентир.','p145',{amelia:1}]]},
-p147:{speaker:'СИСТЕМА',text:'В морге несколько тел лежат на отдельных каталках. На запястьях закреплены служебные бирки. У нужной бирки — особая отметка, совпадающая с символом на схеме. Остальные тела подключены к испытательной цепи.',next:'p149'},
-p148:{speaker:'ВИКА',text:'Вика дошла до морга и увидела несколько одинаковых каталок. Без схемы метки казались почти одинаковыми. Она почувствовала, как подступает паника, и остановилась прежде, чем сделать выбор.',choices:[['Вернуться к схеме и сверить отметку.','p147',{careful:1,grade:1}],['Позвать Амелию и попросить проверить вместе.','p145',{amelia:1}]]},
-p149:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Она медленно сравнила бирки. На одной была нужная отметка — небольшой служебный знак рядом с номером. Вика повторила его про себя и ещё раз посмотрела на схему. Теперь выбор не казался случайным.',choices:[['Осмотреть тело с совпадающей меткой.','p150',{careful:1,grade:2}],['Проверить соседнее тело, потому что бирка плохо видна.','p151',{curious:1}]]},
-p150:{speaker:'СИСТЕМА',text:'Совпадение подтверждено. Вика находит ключ внутри отмеченного тела. Сигнал на панели меняется с красного на зелёный. Ключ извлечён правильно; электрическая цепь не активируется.',next:'p153'},
-p151:{speaker:'ВИКА',text:'Вика потянулась к соседней каталке. На бирке был другой знак. Она заметила несоответствие почти сразу, но пальцы уже коснулись металлического фиксатора.',choices:[['Остановиться и вернуться к телу с правильной меткой.','p149',{careful:1,grade:1}],['Продолжить проверку соседнего тела.','p152',{damage:12,grade:-2}]]},
-p152:{speaker:'ВИКА',text:'Раздался резкий предупреждающий сигнал, и тело дёрнулось под воздействием электрического разряда. Вика отшатнулась, рука онемела от удара. Она не получила ключа: метка была неправильной. Амелия оттащила её от каталки. «Я же сказала — сначала метка».',next:'p149'},
 p153:{speaker:'АМЕЛИЯ',text:'«Хорошо. Теперь ключ у нас». Амелия посмотрела на дверь камер содержания. «Не задерживайся. Койл уже понял, где мы». Вика убрала ключ и услышала за стеной тяжёлые шаги.',next:'p154'},
-p154:{speaker:'КОЙЛ',text:'«МОРГ? Вы решили прятаться среди мертвецов? Отлично. Так и запишем: подозреваемые скрываются от законного задержания!» Койл ударил по двери. «ОТКРЫВАЙТЕ! Я ЗНАЮ, ЧТО ВЫ ТАМ!»',choices:[['Быстро открыть дверь камер содержания и пройти внутрь.','p155',{grade:1}],['Затаиться, пока Койл не отойдёт от двери.','p156',{careful:1,grade:1}],['Попросить Амелию отвлечь его.','p157',{amelia:1}]]},
+p154:{speaker:'КОЙЛ',text:'«ДУМАЕТЕ, Я НЕ ЗНАЮ, ГДЕ ВЫ?! Полицейский участок — МОЯ территория! Вы все здесь задержаны!» Койл ударил по двери. «ОТКРЫВАЙТЕ! Я СЛЫШУ ВАС!»',choices:[['Быстро открыть дверь камер содержания и пройти внутрь.','p155',{grade:1}],['Затаиться, пока Койл не отойдёт от двери.','p156',{careful:1,grade:1}],['Попросить Амелию отвлечь его.','p157',{amelia:1}]]},
 p155:{speaker:'ВИКА',text:'Ключ повернулся. Вика открыла дверь ровно настолько, чтобы группа проскользнула внутрь, и сразу закрыла её за собой. Удары Койла остались с другой стороны.',next:'p158'},
 p156:{speaker:'ВИКА',text:'Вика выключила фонарь и прижалась к стене. Койл ещё несколько секунд дёргал ручку, потом его шаги переместились в соседний коридор. Только тогда Амелия кивнула на замок.',next:'p158'},
 p157:{speaker:'АМЕЛИЯ',text:'Амелия бросила металлический предмет в противоположный конец коридора. Койл резко повернулся на звук и бросился туда, продолжая выкрикивать угрозы. «Сейчас. Открывай».',next:'p158'},
@@ -219,7 +215,12 @@ p164:{speaker:'АМЕЛИЯ',text:'«Не отходи далеко». Амел�
 p165:{speaker:'СИСТЕМА',text:'Группа добралась до помещения с электрическим стулом. Стукача необходимо закрепить на нём и завершить процедуру. Койл уже внутри участка и приближается к залу. Реагентам нужно закончить задачу и добраться до точки эвакуации.',choices:[['Помочь Амелии закрепить стукача и активировать механизм.','p88',{grade:2}],['Проверить помещение и убедиться, что Койл не ворвётся сразу.','p88',{careful:1,grade:1}],['Сначала открыть путь к эвакуационному выходу.','p88',{grade:1}]]},
 
 
-p166:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Тела лежали не в одном помещении. Одно было частично скрыто за перевёрнутым столом, другое — у стены в коридоре. Вика поняла, что сначала придётся обследовать участок и найти нужное тело. Сам ключ пока искать было бессмысленно.',choices:[['Проверить коридор за постом дежурного.','p169',{careful:1,grade:1}],['Осмотреть кабинет рядом с комнатой допросов.','p170',{grade:1}],['Попросить Амелию разделить с ней поиск.','p171',{amelia:1}]]},
+p179:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'В узком коридоре свет почти не работал. Вика заметила на полу тонкую линию, уходившую под шкаф. Рядом мигал датчик. На шлеме у неё, как и у остальных реагентов, был штатный прибор ночного видения. В обычном свете было трудно разобрать, где проходит опасная зона.',choices:[['Включить ПНВ и внимательно просканировать пол.','p181',{careful:1,grade:2}],['Двигаться вдоль стены, не пересекая линию.','p181',{careful:1,grade:1}],['Перешагнуть через линию и ускориться.','p182',{damage:10,trap:true,grade:-2}]]},
+p180:{speaker:'ВИКА',text:'В кабинете было темно. Вика различала только очертания мебели и дверь в дальнем конце. Она коснулась переключателя на шлеме. ПНВ был стандартной частью снаряжения каждого реагента; на обучении им пользовались в безопасных условиях, но здесь изображение дрожало от помех.',choices:[['Включить ПНВ и осмотреть помещение.','p183',{careful:1,grade:2}],['Оставить ПНВ выключенным и двигаться по стене.','p183',{grade:0}],['Включить ПНВ и сразу пересечь комнату.','p182',{damage:6,trap:true,grade:-1}]]},
+p181:{speaker:'ВИКА',text:'Зелёное изображение проявило проволоку у пола и небольшой контактный механизм у дверной рамы. Это была ловушка. Вика остановилась, нашла безопасный проход и обошла её, не задев спуск.',choices:[['Медленно пройти к телу за постом дежурного.','p169',{careful:1,grade:2}],['Позвать Амелию и показать ей ловушку.','p169',{amelia:1}]]},
+p182:{speaker:'СИСТЕМА',text:'Ловушка сработала. Резкий импульс заставил Вику отшатнуться; здоровье снижено. Сигнал привлёк внимание Койла. Ошибка зафиксирована в отчёте испытания.',next:'p183'},
+p183:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Вика остановилась и снова осмотрела помещение. ПНВ помогал различать провода, выступы и движение в глубине коридора, но не заменял осторожность. Спешка здесь обходилась не только временем.',choices:[['Продолжить поиск тел, внимательно проверяя пол и дверные проёмы.','p169',{careful:1,grade:1}],['Вернуться к Амелии и попросить проверить маршрут.','p171',{amelia:1}]]},
+p166:{speaker:'ВИКА · ВНУТРЕННИЙ МОНОЛОГ',text:'Тела лежали не в одном помещении. Одно было частично скрыто за перевёрнутым столом, другое — у стены в коридоре. Вика поняла, что сначала придётся обследовать участок и найти нужное тело. Сам ключ пока искать было бессмысленно.',choices:[['Проверить коридор за постом дежурного.','p179',{careful:1,grade:1}],['Осмотреть кабинет рядом с комнатой допросов.','p180',{grade:1}],['Попросить Амелию разделить с ней поиск.','p171',{amelia:1}]]},
 p167:{speaker:'АМЕЛИЯ',text:'«Сначала найди тело. Их разбросали по всему участку. Когда найдёшь, не хватайся сразу за ключ — осмотри знак на теле. Только он подскажет, подходит ли оно». Амелия говорила тихо, продолжая следить за коридором.',next:'p166'},
 p168:{speaker:'ВИКА',text:'На плане были отмечены несколько помещений, но не расположение тел. Вика выбрала ближайший маршрут и пошла проверять комнаты одну за другой. Из глубины участка донёсся крик Койла.',next:'p166'},
 p169:{speaker:'ВИКА',text:'За постом дежурного, возле стены, Вика заметила тело. Оно лежало в стороне от прохода, почти скрытое упавшей мебелью. Она нашла то, что искала, но пока не знала, подходит ли этот человек.',next:'p172'},
@@ -230,7 +231,7 @@ p173:{speaker:'ВИКА',text:'Она заметила знак и сравни�
 p174:{speaker:'СИСТЕМА',text:'Проверка не началась. На экране появилось предупреждение: «СНАЧАЛА ПРОВЕРЬТЕ ЗНАК». Вика убрала руку. Она поняла, что порядок действий здесь важен.',next:'p172'},
 p175:{speaker:'СИСТЕМА',text:'Знак совпадает. Вика проверяет тело и находит внутри ключ от камеры содержания. Электрическая цепь не срабатывает. Ключ получен.',next:'p153'},
 p176:{speaker:'АМЕЛИЯ',text:'Амелия подошла ближе и сверила отметку. «Да. Это нужный знак. Теперь доставай ключ. И запомни: сначала ищешь тело, потом проверяешь знак. Не наоборот».',choices:[['Достать ключ из тела.','p175',{amelia:1,grade:1}],['Ещё раз перепроверить знак самостоятельно.','p173',{careful:1}]]},
-p177:{speaker:'ВИКА',text:'На следующем найденном теле знак оказался другим. Вика уже знала, что это означает. Она не стала проверять его дальше и отступила от каталки.',choices:[['Продолжить поиски в другом помещении.','p178',{careful:1,grade:1}],['Позвать Амелию и сверить знак ещё раз.','p178',{amelia:1}]]},
+p177:{speaker:'ВИКА',text:'На следующем найденном теле знак оказался другим. Вика уже знала, что это означает. Она не стала проводить проверку и продолжила поиск в других помещениях.',choices:[['Продолжить поиски в другом помещении.','p178',{careful:1,grade:1}],['Позвать Амелию и сверить знак ещё раз.','p178',{amelia:1}]]},
 p178:{speaker:'СИСТЕМА',text:'Вика продолжает поиск. В полицейском участке ещё остаются помещения, которые группа не проверила. Койл перемещается по коридорам и может появиться в любой момент.',next:'p166'},
 
 };
@@ -239,18 +240,18 @@ function portrait(name){
  let color='#777';if(name.includes('ИСТЕРМАН'))color='#b4a58c';if(name.includes('ВИКА'))color='#a94d43';if(name.includes('АМЕЛИЯ'))color='#687b70';if(name.includes('КОЙЛ'))color='#8c8c84'; 
  return '<svg viewBox="0 0 300 500" aria-hidden="true"><defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset="1" stop-color="#171a1a"/></linearGradient></defs><ellipse cx="150" cy="480" rx="120" ry="15" fill="#0008"/><path d="M45 490 Q50 330 105 290 L195 290 Q250 330 255 490Z" fill="url(#coat)" stroke="#aaa5" stroke-width="2"/><path d="M105 295 Q95 220 105 125 Q115 45 155 45 Q210 50 210 145 L195 295Z" fill="#c6b6a2" opacity=".92"/><path d="M94 150 Q75 30 157 22 Q242 28 215 174 L200 125 Q165 165 111 124Z" fill="'+(name.includes('ВИКА')?'#8f3428':'#242625')+'"/><path d="M128 165 Q150 175 175 165" stroke="#39302a" stroke-width="5" fill="none"/><circle cx="130" cy="145" r="5" fill="#191919"/><circle cx="180" cy="145" r="5" fill="#191919"/><path d="M145 190 Q155 198 166 190" stroke="#5b3530" stroke-width="3" fill="none"/><path d="M95 320 L150 380 L205 320" fill="none" stroke="#d6d1c5" stroke-width="5" opacity=".5"/></svg>';
 }
-function apply(effect={}){if(effect.damage)state.health=Math.max(0,state.health-effect.damage);if(effect.er)state.eastermanRelationship+=effect.er;if(effect.amelia)state.ameliaRelationship+=effect.amelia;if(effect.grade)state.gradePoints+=effect.grade;if(effect.escape)state.flags.escapeIntel=(state.flags.escapeIntel||0)+1;Object.keys(effect).forEach(k=>{if(!['damage','er','amelia','grade','escape'].includes(k))state.flags[k]=true;});}
+function apply(effect={}){if(effect.damage){state.health=Math.max(0,state.health-effect.damage);state.gradePoints-=Math.ceil(effect.damage/4);}if(effect.trap){state.trapHits+=1;state.gradePoints-=3;}if(effect.er)state.eastermanRelationship+=effect.er;if(effect.amelia)state.ameliaRelationship+=effect.amelia;if(effect.grade)state.gradePoints+=effect.grade;if(effect.escape)state.flags.escapeIntel=(state.flags.escapeIntel||0)+1;Object.keys(effect).forEach(k=>{if(!['damage','er','amelia','grade','escape'].includes(k))state.flags[k]=true;});}
 function calculateGrade(){
  if(state.currentGrade)return state.currentGrade;
  let grade;
  if(state.health<=0) grade='F';
- else if(state.gradePoints>=14) grade='A+';
- else if(state.gradePoints>=11) grade='A';
- else if(state.gradePoints>=8) grade='A-';
- else if(state.gradePoints>=5) grade='B+';
- else if(state.gradePoints>=2) grade='B';
- else if(state.gradePoints>=-1) grade='B-';
- else if(state.gradePoints>=-4) grade='C';
+ else if(state.gradePoints>=18 && state.health>=95 && state.trapHits===0) grade='A+';
+ else if(state.gradePoints>=15 && state.health>=90 && state.trapHits===0) grade='A';
+ else if(state.gradePoints>=12 && state.health>=80) grade='A-';
+ else if(state.gradePoints>=9 && state.health>=70) grade='B+';
+ else if(state.gradePoints>=5 && state.health>=55) grade='B';
+ else if(state.gradePoints>=1) grade='B-';
+ else if(state.gradePoints>=-5) grade='C';
  else grade='D';
  if((state.flags.escapeIntel||0)>0 && ['A+','A','A-','B+'].includes(grade)) grade='B';
  state.currentGrade=grade;
@@ -268,14 +269,15 @@ function render(){
   else shownText=shownText.replace('Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить.','Не путайте завершение терапии с хорошей работой. Вы допустили ошибки, которые можно было предотвратить.');
  }
  $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
- $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
+ $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('app').classList.toggle('nv-on',!!state.nvOn);$('nvBtn').textContent='ПНВ: '+(state.nvOn?'ВКЛ.':'ВЫКЛ.');$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 75% 35%,#665b48,#202526 60%,#080a0b)':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
  $('choices').innerHTML='';
  if(s.choices){s.choices.forEach(([label,target,effect])=>{const b=document.createElement('button');b.className='choice';b.textContent=label;b.onclick=()=>{apply(effect);go(target,label);};$('choices').append(b);});}
  else{const b=document.createElement('button');b.className='choice continue';b.textContent='Далее →';b.onclick=()=>go(s.next);$('choices').append(b);}
 }
-function go(target,choice){if(choice)state.history.push({node:state.node,choice});if(target==='journal'){openDrawer('Журнал',state.history.length?state.history.map(h=>'<div class="logline">'+h.node+' — '+h.choice+'</div>').join(''):'<p>Пока записей нет.</p>');return;}if(target==='restart'){Object.assign(state,{node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{}});}else if(target==='stats'){openDrawer('Параметры', '<p>Здоровье: '+state.health+'</p><p>Отношения с Истерманом: '+state.eastermanRelationship+'</p><p>Доверие Амелии: '+state.ameliaRelationship+'</p><p>Схемы побега: '+(state.flags.escapeIntel||0)+'</p><p>Очки испытания: '+state.gradePoints+'</p><p>Оценки: '+(state.trialGrades.join(', ')||'пока нет')+'</p>');return;}else state.node=target;render();}
+function go(target,choice){if(choice)state.history.push({node:state.node,choice});if(target==='journal'){openDrawer('Журнал',state.history.length?state.history.map(h=>'<div class="logline">'+h.node+' — '+h.choice+'</div>').join(''):'<p>Пока записей нет.</p>');return;}if(target==='restart'){Object.assign(state,{node:'p1',health:100,eastermanRelationship:0,ameliaRelationship:0,gradePoints:0,trialGrades:[],currentGrade:null,history:[],flags:{}});}else if(target==='stats'){openDrawer('Параметры', '<p>Здоровье: '+state.health+'</p><p>Отношения с Истерманом: '+state.eastermanRelationship+'</p><p>Доверие Амелии: '+state.ameliaRelationship+'</p><p>Схемы побега: '+(state.flags.escapeIntel||0)+'</p><p>Очки испытания: '+state.gradePoints+'</p><p>Попадания в ловушки: '+state.trapHits+'</p><p>Оценки: '+(state.trialGrades.join(', ')||'пока нет')+'</p>');return;}else state.node=target;render();}
 function openDrawer(title,body){$('drawerTitle').textContent=title;$('drawerBody').innerHTML=body;$('drawer').classList.add('open');}
+$('nvBtn').onclick=()=>{state.nvOn=!state.nvOn;render();};
 $('begin').onclick=()=>{$('start').style.display='none';render();};
 $('journalBtn').onclick=()=>openDrawer('Журнал',state.history.length?state.history.map(h=>'<div class="logline">'+h.node+' — '+h.choice+'</div>').join(''):'<p>Пока записей нет.</p>');
 $('saveBtn').onclick=()=>{localStorage.setItem('vikaVNsave',JSON.stringify(state));$('saveBtn').textContent='Сохранено';setTimeout(()=>$('saveBtn').textContent='Сохранить',1200);};
