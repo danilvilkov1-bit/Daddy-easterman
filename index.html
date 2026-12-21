@@ -671,6 +671,7 @@ if(state.node==='p115' && ['A+','A','A-'].includes(state.currentGrade)) shownTex
  if(state.node==='p201'&&state.flags.damageApplied_p200)shownText+=' Вика ударилась рукой о край панели, когда попыталась действовать наугад, и резко отдёрнула руку.';
  if(state.node==='p201'&&state.flags.damageApplied_p242)shownText+=' Пытаясь протолкнуть кресло через порог, Вика ударилась кистью о металлический край и едва удержала ручку.';
  if(state.node==='p203'&&state.flags.damageApplied_p201)shownText+=' Исправляя ошибку на ходу, Вика задела рукой металлический край панели.';
+ if(state.node==='p204'&&state.flags.damageApplied_p203)shownText+=' При повторной попытке Вика болезненно ударилась рукой о край панели, но процедура всё же завершилась.';
  if(state.node==='p235'){
   shownText=shownText.replace('<DAMAGE>',String(state.damageTaken||0)).replace('<TRAPS>',String(state.trapHits||0)).replace('<MISTAKES>',String(state.mistakes||0)).replace('<CLEAN>',String(state.cleanActions||0));
   if((state.trialEscapeIntel||0)===0)shownText=shownText.replace('Сбор сведений для Амелии ограничивает оценку максимумом B.','Дополнительные сведения для побега не собирались; ограничение оценки не применяется.');
