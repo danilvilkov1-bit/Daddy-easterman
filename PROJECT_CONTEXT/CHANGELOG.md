@@ -13,3 +13,6 @@
 - `STORY.md` на ветке `main`, blob SHA `5231abf1eb91aa0ffc35380830ba4e513ba888f6`.
 - `index.html` на ветке `main`, blob SHA `b4ee00fc3df7c31d01bb24929448af3392a0c5cc`.
 - `README.md` на ветке `main`, blob SHA `c2abab0b3972811464bd05bd17c62bac3bf35f01`.
+
+- Коммит создания файлов контекста: `e43798aec5f7e242635e2d073fbc1a2a5ba695da`.
+- Последующее обновление CURRENT_STATE: `8a516f7fcd6b17798b488764d1f62b1618838dc8`.
