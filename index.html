@@ -34,6 +34,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .start h1{font-size:clamp(28px,5vw,58px);letter-spacing:4px;line-height:1;margin:0 0 12px;text-transform:uppercase}.start h2{font:12px Arial;letter-spacing:5px;color:var(--gold);font-weight:normal}.start p{max-width:500px;line-height:1.6;color:#c0c5c1}.start button{position:relative;z-index:9;pointer-events:auto;touch-action:manipulation;align-self:flex-start;margin-top:16px;background:#9c3934;border:1px solid #d27b70;padding:13px 22px;font:12px Arial;letter-spacing:2px;text-transform:uppercase}
 .notice{color:#9ba5a3;font:10px Arial;letter-spacing:1px;margin-top:28px}
 @media(max-aspect-ratio:1/1){#app{width:100vw;height:100dvh;min-height:0}.figure{height:52%;width:48%;right:3%;bottom:31%}.caption{bottom:2%;left:2%;right:2%;padding:13px 14px}.footer{top:43px}.status{gap:6px}.meter{width:45px}.topbar{padding:9px 10px}.brand{letter-spacing:1px}.dialogue{font-size:16px}.choice{min-width:100%;padding:9px}.choices{gap:6px}}
+
+/* The VN is authored for landscape play; don't silently turn it into a portrait layout. */
+@media (orientation: portrait){
+ body:after{
+  content:"ПОВЕРНИТЕ УСТРОЙСТВО\\A ИГРА РАССЧИТАНА НА ГОРИЗОНТАЛЬНЫЙ ЭКРАН";
+  white-space:pre-line;
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:32px;text-align:center;
+  background:radial-gradient(ellipse at 50% 42%,#292b27 0,#111719 55%,#050607 100%);
+  color:#e7e5dc;font: bold 16px/1.8 Arial,sans-serif;
+  letter-spacing:2px;
+ }
+}
 </style></head>
 <body><main id="app">
 <div class="scene-bg" id="bg"></div>
