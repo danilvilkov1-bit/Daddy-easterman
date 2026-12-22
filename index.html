@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage{position:absolute;inset:38px 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .figure{position:absolute;bottom:22%;height:67%;width:35%;right:10%;display:flex;align-items:end;justify-content:center;filter:drop-shadow(0 10px 24px #000b);opacity:.94}
 .figure svg{height:100%;max-width:100%;overflow:visible}
+.figure img{height:100%;width:100%;object-fit:contain;object-position:center bottom;display:block}
 .figure.hidden{display:none}
 .caption{position:absolute;z-index:3;left:4%;right:4%;bottom:4%;min-height:28%;padding:17px 22px 14px;background:linear-gradient(110deg,rgba(8,11,13,.96),rgba(13,17,18,.91));border:1px solid #697174;border-left:3px solid var(--red);box-shadow:0 12px 40px #0009}
 .speaker{font: bold 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
@@ -731,7 +732,7 @@ if(state.node==='p115' && ['A+','A','A-'].includes(state.currentGrade)) shownTex
  if(state.node==='p319'){const item=ensureKoilReward();shownText=item.name+'. '+item.detail+' Вика рассматривает вещь уже не как часть декорации испытания, а как предмет, который теперь будет храниться у неё.';}
 
  $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
- $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';$('figure').innerHTML=portrait(s.speaker);$('figure').classList.toggle('hidden',!portrait(s.speaker));
+ $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';const openingVika=state.node==='p1';const characterArt=openingVika?'<img src="assets/characters/vika/expressions/vika_neutral.png" alt="Вика">':portrait(s.speaker);$('figure').innerHTML=characterArt;$('figure').classList.toggle('hidden',!characterArt);
  $('app').classList.toggle('nv-on',['p180','p181','p183','p186','p187','p188','p214','p215','p216','p217'].includes(state.node));
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 75% 35%,#665b48,#202526 60%,#080a0b)':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
  $('choices').innerHTML='';
