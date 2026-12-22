@@ -737,6 +737,7 @@ if(state.node==='p115' && ['A+','A','A-'].includes(state.currentGrade)) shownTex
  $('app').classList.toggle('nv-on',['p180','p181','p183','p186','p187','p188','p214','p215','p216','p217'].includes(state.node));
  $('bg').classList.toggle('room-art',s.bg==='room');
  $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,rgba(8,11,12,.20),rgba(8,11,12,.05) 58%,rgba(8,11,12,.25)),url("assets/backgrounds/sleep_room/sleep_room.png")':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
+ $('bg').style.backgroundSize=s.bg==='room'?'100% 100%, 100% 100%':'';
  $('choices').innerHTML='';
  let sceneChoices=s.choices;
  let sceneNext=s.next;
