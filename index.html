@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
 .status{display:flex;gap:22px;align-items:center}.status-label{color:#9ba6a2;font-size:8px;letter-spacing:1.5px}.meter{width:84px;height:3px;background:#35403d;display:inline-block;margin-left:7px;vertical-align:middle}.meter i{display:block;height:100%;background:#a64b44;transition:width .25s}.chapter-tag{color:var(--gold);white-space:nowrap}
 .stage{position:absolute;inset:48px 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .figure{position:absolute;z-index:2;bottom:26%;height:70%;width:42%;right:4%;display:flex;align-items:end;justify-content:center;filter:drop-shadow(0 10px 24px #000b);opacity:1}
-.figure svg{height:100%;max-width:100%;overflow:visible}.figure img{height:100%;width:100%;object-fit:contain;object-position:center bottom;display:block}.figure.hidden{display:none}
+.figure svg{height:100%;max-width:100%;overflow:visible}.figure img{height:100%;width:100%;object-fit:contain;object-position:center bottom;display:block}.cg-art{position:absolute;z-index:1;inset:0;display:none;pointer-events:none;background:#050708}.cg-art.show{display:block}.cg-art img{width:100%;height:100%;object-fit:cover;display:block}.cg-art:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#05080955,transparent 58%),linear-gradient(90deg,#05080944,transparent 70%)}.figure.hidden{display:none}
 .caption{position:absolute;z-index:3;left:3.2%;right:3.2%;bottom:3.2%;min-height:30%;max-height:43%;overflow-y:auto;padding:18px 22px 16px;background:linear-gradient(110deg,rgba(8,13,14,.97),rgba(15,24,24,.94));border:1px solid #64716c;border-left:3px solid var(--red);box-shadow:0 12px 40px #0009}
 .caption:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff0b;pointer-events:none}
 .speaker{position:relative;font:bold 10px Arial,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}.speaker:before{content:"";display:inline-block;width:17px;height:1px;background:var(--gold);vertical-align:middle;margin-right:9px}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
 @media (orientation:portrait){body:after{content:"ПОВЕРНИТЕ УСТРОЙСТВО\A ИГРА РАССЧИТАНА НА ГОРИЗОНТАЛЬНЫЙ ЭКРАН";white-space:pre-line;position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;background:radial-gradient(ellipse at 50% 42%,#292b27 0,#111719 55%,#050607 100%);color:#e7e5dc;font:bold 16px/1.8 Arial,sans-serif;letter-spacing:2px}}
 </style></head>
 <body><main id="app">
-<div class="scene-bg" id="bg"></div>
+<div class="scene-bg" id="bg"></div><div class="cg-art" id="cgArt"></div>
 <header class="topbar"><div class="brand"><span class="brand-mark">M</span><span>MURKOFF<span class="brand-sub">BEHAVIORAL RESEARCH · SYNA</span></span></div><div class="status"><span><span class="status-label">СОСТОЯНИЕ</span> HP <b id="hp">100</b><i class="meter"><i id="hpbar" style="width:100%"></i></i></span><span class="chapter-tag" id="chapterTag">PROLOGUE</span></div></header>
 <nav class="footer"><button class="smallbtn" id="journalBtn">Досье</button><button class="smallbtn" id="saveBtn">Сохранить</button><button class="smallbtn" id="loadBtn">Загрузить</button><button class="smallbtn" id="settingsBtn">Настройки</button></nav>
 <div class="stage"><div class="figure" id="figure"></div></div>
@@ -585,10 +585,44 @@ const koilRewards={
 };
 function storeAssetReward(chapter,asset,grade,rewardTable){if(!state.assetRewards||typeof state.assetRewards!=='object')state.assetRewards={};if(!Array.isArray(state.inventory))state.inventory=[];const item=rewardTable[grade]||rewardTable.D||rewardTable.B;const reward={...item,chapter,asset,grade};state.assetRewards['chapter'+chapter]=reward;if(item&&item.id&&!state.inventory.includes(item.id))state.inventory.push(item.id);return reward;}
 function ensureKoilReward(){const grade=state.currentGrade||calculateGrade();if(!state.assetRewards||typeof state.assetRewards!=='object')state.assetRewards={};if(!state.koilReward)state.koilReward=storeAssetReward(1,'Лиланд Койл',grade,koilRewards);else{state.koilReward.chapter=1;state.koilReward.asset='Лиланд Койл';state.assetRewards.chapter1=state.koilReward;if(!Array.isArray(state.inventory))state.inventory=[];if(state.koilReward.id&&!state.inventory.includes(state.koilReward.id))state.inventory.push(state.koilReward.id);}return state.koilReward;}
-function portrait(name){
- if(!name||name==='СИСТЕМА'||name.includes('ВНУТРЕННИЙ')||name.includes('ТРАНСПОРТНАЯ')||name==='ТЕРМИНАЛ')return '';
- let color='#777';if(name.includes('ИСТЕРМАН'))color='#b4a58c';if(name.includes('ВИКА'))color='#a94d43';if(name.includes('АМЕЛИЯ'))color='#687b70';if(name.includes('КОЙЛ'))color='#8c8c84'; 
- return '<svg viewBox="0 0 300 500" aria-hidden="true"><defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="'+color+'"/><stop offset="1" stop-color="#171a1a"/></linearGradient></defs><ellipse cx="150" cy="480" rx="120" ry="15" fill="#0008"/><path d="M45 490 Q50 330 105 290 L195 290 Q250 330 255 490Z" fill="url(#coat)" stroke="#aaa5" stroke-width="2"/><path d="M105 295 Q95 220 105 125 Q115 45 155 45 Q210 50 210 145 L195 295Z" fill="#c6b6a2" opacity=".92"/><path d="M94 150 Q75 30 157 22 Q242 28 215 174 L200 125 Q165 165 111 124Z" fill="'+(name.includes('ВИКА')?'#8f3428':'#242625')+'"/><path d="M128 165 Q150 175 175 165" stroke="#39302a" stroke-width="5" fill="none"/><circle cx="130" cy="145" r="5" fill="#191919"/><circle cx="180" cy="145" r="5" fill="#191919"/><path d="M145 190 Q155 198 166 190" stroke="#5b3530" stroke-width="3" fill="none"/><path d="M95 320 L150 380 L205 320" fill="none" stroke="#d6d1c5" stroke-width="5" opacity=".5"/></svg>';
+function portrait(name,text='',node=''){
+ if(!name)return '';
+ const t=String(text||'').toLowerCase();
+ let src='';
+ if(name.includes('ВИКА')){
+  let e='vika_neutral';
+  if(/больно|удар|разряд|страх|страш|испуг|дрож|опасност|паник|крик/.test(t))e='vika_afraid';
+  if(/злост|ярост|раздраж|ненавист|сорвалась/.test(t))e='vika_angry';
+  if(/улыб|облегчен|тепле|спокойн|мягк|благодар|счаст|радост/.test(t))e='vika_happy';
+  if(/удив|неожидан|не могла поверить|неожиданно/.test(t))e='vika_surprised';
+  if(/интерес|любопыт|внимательн|присмотр|изуч/.test(t))e='vika_curious';
+  if(/груст|одиночеств|тоск|потер|слез|печал/.test(t))e='vika_sad';
+  if(/тревог|сомнен|неувер|насторож|напряж|колеб/.test(t))e='vika_worried';
+  src='assets/characters/vika/expressions/'+e+'.png';
+ }else if(name.includes('АМЕЛИЯ')){
+  let e='01_neutral';
+  if(/осторож|не здесь|не говор|не довер|границ|камер|прислуш|проверила коридор/.test(t))e='02_cautious';
+  if(/испуг|страх|опасност|койл ворв|крик|замерла/.test(t))e='03_frightened';
+  if(/не дави|не трогай|не ходи|твёрдо|резко|раздраж|строго|сказала коротко/.test(t))e='04_irritated_firm';
+  if(/улыб|мягк|тепле|благодар|расслаб|поддерж|помощ|кивнула/.test(t))e='05_gentle_warm';
+  if(/груст|уязв|устал|помолчала|опустила взгляд|тихо ответила/.test(t))e='06_sad_vulnerable';
+  src='assets/characters/amelia/expressions/'+e+'.png';
+ }else if(name.includes('КОЙЛ')){
+  let e='01_neutral';
+  if(/крич|ор[её]т|стойте|убрал|где вы|мусор|допрос не окончен|грохнул/.test(t))e='06_threatening';
+  else if(/ярост|злост|ударил|сорвал|ненавид/.test(t))e='04_angry';
+  else if(/смех|смеял|ухмыл|доволен|наслаж/.test(t))e='02_smug';
+  else if(/усмех|забав|весел|смешно/.test(t))e='05_amused';
+  else if(/раздраж|недовол|скрипнул зуб/.test(t))e='03_irritated';
+  src='assets/characters/coyle/expressions/'+e+'.png';
+ }else if(name.includes('МАРК')){
+  let e='01_neutral';
+  if(/тревог|страх|дрож|не уверен|нерв|беспоко/.test(t))e='02_anxious';
+  else if(/решил|собрался|уверенно|предложил|команд|держал|помог/.test(t))e='03_determined';
+  else if(/озабоч|волн|провер|заметил|опас|прислуш|насторож/.test(t))e='04_concerned';
+  src='assets/characters/mark/expressions/'+e+'.png';
+ }
+ return src?'<img src="'+src+'" alt="'+name.replace(/"/g,'')+'">':'';
 }
 function apply(effect={}){
  const outcomeKey='outcome_'+state.node;
@@ -722,11 +756,48 @@ if(state.node==='p115' && ['A+','A','A-'].includes(state.currentGrade)) shownTex
  if(state.node==='p319'){const item=ensureKoilReward();shownText=item.name+'. '+item.detail+' Вика рассматривает вещь уже не как часть декорации испытания, а как предмет, который теперь будет храниться у неё.';}
 
  $('dialogue').textContent=shownText;$('chapterTag').textContent=state.node.startsWith('p')?'ПРОЛОГ / ГЛАВА 1':'МЕНЮ';
- $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';const openingVika=state.node==='p1';const characterArt=openingVika?'<img src="assets/characters/vika/expressions/vika_neutral.png" alt="Вика">':portrait(s.speaker);$('figure').innerHTML=characterArt;$('figure').classList.toggle('hidden',!characterArt);
+ $('hp').textContent=state.health;$('hpbar').style.width=state.health+'%';const characterArt=portrait(s.speaker,shownText,state.node);$('figure').innerHTML=characterArt;$('figure').classList.toggle('hidden',!characterArt);
  $('app').classList.toggle('nv-on',['p180','p181','p183','p186','p187','p188','p214','p215','p216','p217'].includes(state.node));
- $('bg').classList.toggle('room-art',s.bg==='room');
- $('bg').style.background=s.bg==='room'?'linear-gradient(90deg,rgba(8,11,12,.20),rgba(8,11,12,.05) 58%,rgba(8,11,12,.25)),url("assets/backgrounds/sleep_room/sleep_room.png")':s.bg==='radio'?'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#7a715c,#1b2020 60%,#080a0b)':s.bg==='capsule'?'linear-gradient(90deg,#080b0cdd,#1119),repeating-linear-gradient(90deg,#242a2b 0 55px,#3c4140 56px 58px,#111718 60px 110px)':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
- $('bg').style.backgroundSize=s.bg==='room'?'100% 100%, 100% 100%':'';
+ const n=Number(String(state.node).slice(1));
+ const bgFile=(()=>{
+  if(s.bg==='room'||(n>=90&&n<=129)||(n>=235&&n<=260)||(n>=311&&n<=330)||(n>=356&&n<=375)||n>=449)return 'assets/backgrounds/sleep_room/sleep_room.png';
+  if(s.bg==='capsule'||(n>=15&&n<=23))return 'assets/backgrounds/ch1/bg_01_transport.jpg';
+  if(n>=24&&n<=28)return 'assets/backgrounds/ch1/bg_02_station_entrance.jpg';
+  if(n>=29&&n<=38)return 'assets/backgrounds/ch1/bg_03_main_corridor.jpg';
+  if(n>=39&&n<=52)return 'assets/backgrounds/ch1/bg_08_storage.jpg';
+  if(n>=53&&n<=89)return n>=80?'assets/backgrounds/ch1/bg_11_exit_door.jpg':'assets/backgrounds/ch1/bg_03_main_corridor.jpg';
+  if(n>=130&&n<=152)return 'assets/backgrounds/ch1/bg_19_residential_corridor.jpg';
+  if(n>=153&&n<=157)return 'assets/backgrounds/ch1/bg_04_spade_door.jpg';
+  if(n>=158&&n<=161)return 'assets/backgrounds/ch1/bg_03_main_corridor.jpg';
+  if(n===169)return 'assets/backgrounds/ch1/bg_12_security_post.jpg';
+  if(n===170||n===180||n===181)return 'assets/backgrounds/ch1/bg_13_interrogation.jpg';
+  if(n>=166&&n<=192)return 'assets/backgrounds/ch1/bg_03_main_corridor.jpg';
+  if(n>=193&&n<=197)return 'assets/backgrounds/ch1/bg_03_main_corridor.jpg';
+  if(n>=200&&n<=205)return 'assets/backgrounds/ch1/bg_09_electric_chair.jpg';
+  if(n>=206&&n<=217)return 'assets/backgrounds/ch1/bg_10_evac_corridor.jpg';
+  if(n===218)return 'assets/backgrounds/ch1/bg_11_exit_door.jpg';
+  if(n>=228&&n<=234)return 'assets/backgrounds/ch1/bg_09_electric_chair.jpg';
+  if(n>=261&&n<=278)return n>=277?'assets/backgrounds/ch1/bg_07_generator_light.jpg':'assets/backgrounds/ch1/bg_07_generator_dark.png';
+  if(n>=283&&n<=310)return 'assets/backgrounds/ch1/bg_09_electric_chair.jpg';
+  if(n>=331&&n<=338)return 'assets/backgrounds/ch1/bg_19_residential_corridor.jpg';
+  if(n>=348&&n<=352)return 'assets/backgrounds/ch1/bg_11_exit_door.jpg';
+  if(n>=376&&n<=415)return 'assets/backgrounds/ch1/bg_19_residential_corridor.jpg';
+  if(n>=416&&n<=424)return 'assets/backgrounds/ch1/bg_08_storage.jpg';
+  if(n>=425&&n<=434)return n<=431?'assets/backgrounds/ch1/bg_12_security_post.jpg':'assets/backgrounds/ch1/bg_13_interrogation.jpg';
+  if(n>=435&&n<=440)return 'assets/backgrounds/ch1/bg_16_service_room.jpg';
+  if(n>=441&&n<=448)return 'assets/backgrounds/ch1/bg_18_common_room.jpg';
+  if(n>=473&&n<=475)return 'assets/backgrounds/ch1/bg_05_rabbit_door.jpg';
+  if(n>=476&&n<=478)return 'assets/backgrounds/ch1/bg_06_crown_door.jpg';
+  return '';
+ })();
+ $('bg').classList.toggle('room-art',bgFile.includes('sleep_room'));
+ $('bg').style.backgroundImage=bgFile?'linear-gradient(90deg,rgba(5,8,9,.48),rgba(5,8,9,.10) 58%,rgba(5,8,9,.35)),url("'+bgFile+'")':'linear-gradient(90deg,#080b0cdd,#1119),radial-gradient(ellipse at 70% 40%,#5a5147,#222526 50%,#080a0b)';
+ $('bg').style.backgroundSize=bgFile?'cover':'100% 100%';
+ const cgFiles={'p158':'CG-01_snitch_discovered.png','p172':'CG-02_body_symbol.jpg','p182':'CG-03_electrical_trap.jpg','p277':'CG-04_generator_restart.jpg','p165':'CG-05_chair_preparation.jpg','p204':'CG-06_electric_chair.jpg','p352':'CG-07_coyle_evacuation.jpg'};
+ const cg=cgFiles[state.node];
+ $('cgArt').innerHTML=cg?'<img src="assets/cg/ch1/'+cg+'" alt="">':'';
+ $('cgArt').classList.toggle('show',!!cg);
+ $('figure').classList.toggle('hidden',!characterArt||!!cg);
  $('choices').innerHTML='';
  let sceneChoices=s.choices;
  let sceneNext=s.next;
