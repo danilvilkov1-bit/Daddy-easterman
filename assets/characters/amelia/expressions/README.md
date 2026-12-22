@@ -5,7 +5,7 @@ Place the six individual transparent PNG expression sprites in this directory:
 - `amelia_neutral.png` — neutral
 - `amelia_cautious.png` — cautious / guarded
 - `amelia_frightened.png` — frightened
-- `amelia_ irritated_firm.png` — irritated / firm (remove the space in the filename; use `amelia_irritated_firm.png`)
+- `amelia_irritated_firm.png` — irritated / firm
 - `amelia_gentle_warm.png` — gentle / warm
 - `amelia_sad_vulnerable.png` — sad / vulnerable
 
