@@ -685,7 +685,7 @@ if(state.node==='p115' && ['A+','A','A-'].includes(state.currentGrade)) shownTex
  if(state.node==='p204'&&state.flags.damageApplied_p203)shownText+=' При повторной попытке Вика болезненно ударилась рукой о край панели, но процедура всё же завершилась.';
  if(state.node==='p235'){
   shownText=shownText.replace('<DAMAGE>',String(state.damageTaken||0)).replace('<TRAPS>',String(state.trapHits||0)).replace('<MISTAKES>',String(state.mistakes||0)).replace('<CLEAN>',String(state.cleanActions||0));
-  if((state.trialEscapeIntel||0)===0)shownText=shownText.replace('Сбор сведений для Амелии ограничивает оценку максимумом B.','Дополнительные действия вне основной задачи не выполнялись; ограничение оценки не применяется.');
+
   const outcomes=state.flags||{};
   const notes=[];
   if(outcomes.damageApplied_p24)notes.push('В начале терапии вы выбрали рывок к столу: шум и столкновение стоили здоровья ещё до того, как группа нашла стукача.');
